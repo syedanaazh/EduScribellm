@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>EduScribeLLM — Teacher Research Notebook</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --green:#16a34a;--green-light:#dcfce7;--green-mid:#bbf7d0;--green-dark:#15803d;
+  --white:#ffffff;--gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;
+  --gray-300:#cbd5e1;--gray-400:#94a3b8;--gray-500:#64748b;--gray-600:#475569;
+  --gray-700:#334155;--gray-800:#1e293b;--gray-900:#0f172a;
+  --radius:10px;--radius-sm:6px;
+  --shadow:0 1px 3px rgba(0,0,0,.08);--shadow-md:0 4px 12px rgba(0,0,0,.1);
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--gray-50);color:var(--gray-800);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* TOPBAR */
+.topbar{background:var(--white);border-bottom:1px solid var(--gray-200);padding:0 16px;height:54px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:var(--shadow);}
+.logo{display:flex;align-items:center;gap:9px;}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#16a34a,#10b981);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;}
+.logo-text{font-size:17px;font-weight:700;color:var(--gray-900);}
+.logo-text span{color:var(--green);}
+.logo-tag{font-size:10px;background:var(--green-light);color:var(--green-dark);padding:2px 8px;border-radius:20px;font-weight:500;margin-left:4px;}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+select,button{font-family:'Plus Jakarta Sans',sans-serif;}
+.lang-select{font-size:12px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:5px 8px;background:var(--white);color:var(--gray-700);cursor:pointer;}
+.top-btn{font-size:12px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:6px 11px;background:var(--white);color:var(--gray-600);cursor:pointer;display:flex;align-items:center;gap:4px;transition:all .15s;}
+.top-btn:hover{border-color:var(--green);color:var(--green);}
+.top-btn.primary{background:var(--green);color:white;border-color:var(--green);}
+.top-btn.primary:hover{background:var(--green-dark);}
+
+/* LAYOUT */
+.main{display:flex;flex:1;overflow:hidden;}
+
+/* LEFT PANEL */
+.left{width:265px;flex-shrink:0;background:var(--white);border-right:1px solid var(--gray-200);display:flex;flex-direction:column;overflow:hidden;}
+.panel-hd{padding:12px 14px 8px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between;}
+.panel-hd-title{font-size:11px;font-weight:600;color:var(--gray-500);letter-spacing:.06em;text-transform:uppercase;}
+.src-count{font-size:11px;background:var(--green-light);color:var(--green-dark);padding:1px 7px;border-radius:20px;font-weight:600;}
+.upload-zone{margin:10px;border:2px dashed var(--gray-200);border-radius:var(--radius);padding:14px 10px;text-align:center;cursor:pointer;transition:all .2s;background:var(--gray-50);}
+.upload-zone:hover{border-color:var(--green);background:var(--green-light);}
+.uz-icon{font-size:24px;margin-bottom:4px;}
+.uz-main{font-size:13px;font-weight:600;color:var(--green);margin-bottom:2px;}
+.uz-sub{font-size:11px;color:var(--gray-400);}
+.type-pills{display:flex;flex-wrap:wrap;gap:4px;padding:0 10px 8px;}
+.tpill{font-size:10px;padding:3px 8px;border-radius:20px;background:var(--gray-100);color:var(--gray-500);border:1px solid var(--gray-200);cursor:pointer;transition:all .15s;}
+.tpill:hover{background:var(--green-light);color:var(--green-dark);border-color:var(--green-mid);}
+.inp-row{padding:0 10px 7px;display:flex;gap:5px;}
+.side-inp{flex:1;font-size:12px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:6px 8px;color:var(--gray-700);font-family:inherit;}
+.side-inp:focus{outline:none;border-color:var(--green);}
+.add-btn{font-size:11px;padding:6px 9px;background:var(--green);color:white;border:none;border-radius:var(--radius-sm);cursor:pointer;white-space:nowrap;}
+.src-list{flex:1;overflow-y:auto;padding:4px 10px 10px;}
+.src-item{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:var(--radius-sm);border:1px solid var(--gray-200);margin-bottom:5px;background:var(--white);font-size:12px;color:var(--gray-700);}
+.src-ico{font-size:13px;flex-shrink:0;}
+.src-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.src-rm{color:var(--gray-300);cursor:pointer;font-size:13px;flex-shrink:0;padding:0 2px;}
+.src-rm:hover{color:#ef4444;}
+.no-src{text-align:center;padding:24px 12px;color:var(--gray-400);font-size:12px;line-height:1.6;}
+input[type=file]{display:none;}
+
+/* RIGHT PANEL */
+.right{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* TABS */
+.tabs{background:var(--white);border-bottom:1px solid var(--gray-200);padding:0 12px;display:flex;gap:2px;overflow-x:auto;flex-shrink:0;}
+.tab{font-size:12px;font-weight:500;padding:13px 11px 11px;border:none;background:none;cursor:pointer;color:var(--gray-500);border-bottom:2px solid transparent;white-space:nowrap;font-family:inherit;transition:all .15s;}
+.tab:hover{color:var(--green);}
+.tab.active{color:var(--green);border-bottom-color:var(--green);}
+
+/* CHAT */
+.chat-wrap{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;}
+.msg{max-width:82%;display:flex;flex-direction:column;gap:3px;}
+.msg.user{align-self:flex-end;}
+.msg.ai{align-self:flex-start;}
+.msg-lbl{font-size:10px;color:var(--gray-400);padding:0 4px;}
+.msg.user .msg-lbl{text-align:right;}
+.bubble{padding:10px 13px;border-radius:12px;font-size:13px;line-height:1.6;white-space:pre-wrap;}
+.msg.user .bubble{background:var(--green);color:white;border-bottom-right-radius:3px;}
+.msg.ai .bubble{background:var(--white);color:var(--gray-700);border:1px solid var(--gray-200);border-bottom-left-radius:3px;box-shadow:var(--shadow);}
+.typing-dots{display:flex;gap:4px;align-items:center;padding:12px 14px;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gray-300);animation:bop .8s infinite;}
+.dot:nth-child(2){animation-delay:.15s;}.dot:nth-child(3){animation-delay:.3s;}
+@keyframes bop{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-6px);}}
+
+/* QUICK BTNS */
+.quick{padding:8px 14px;border-top:1px solid var(--gray-100);display:flex;gap:5px;flex-wrap:wrap;background:var(--gray-50);flex-shrink:0;}
+.qbtn{font-size:11px;padding:5px 10px;border:1px solid var(--gray-200);border-radius:20px;background:var(--white);color:var(--gray-600);cursor:pointer;transition:all .15s;}
+.qbtn:hover{border-color:var(--green);color:var(--green);background:var(--green-light);}
+
+/* OUTPUT BAR */
+.out-bar{background:var(--white);border-top:1px solid var(--gray-200);padding:10px 14px;display:none;flex-shrink:0;}
+.out-bar.show{display:block;}
+.out-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.out-title{font-size:13px;font-weight:600;color:var(--gray-700);}
+.exp-row{display:flex;gap:5px;flex-wrap:wrap;}
+.exp-btn{font-size:11px;padding:4px 9px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);background:var(--white);color:var(--gray-600);cursor:pointer;transition:all .15s;}
+.exp-btn:hover{border-color:var(--green);color:var(--green);}
+.out-body{font-size:12px;color:var(--gray-700);line-height:1.65;white-space:pre-wrap;background:var(--gray-50);border-radius:var(--radius-sm);padding:10px 12px;border:1px solid var(--gray-100);max-height:160px;overflow-y:auto;}
+
+/* SLIDES */
+.slide-wrap{display:none;}
+.slide-card{background:linear-gradient(135deg,#0f172a,#1e3a5f);border-radius:var(--radius);padding:18px 20px;margin-bottom:8px;min-height:110px;display:flex;flex-direction:column;justify-content:center;}
+.slide-num{font-size:10px;color:#64748b;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;}
+.slide-t{font-size:15px;font-weight:700;color:white;margin-bottom:8px;}
+.slide-b{font-size:12px;color:#94a3b8;line-height:1.6;}
+.slide-nav{display:flex;align-items:center;gap:8px;}
+.snav-btn{font-size:11px;padding:4px 10px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);background:var(--white);cursor:pointer;}
+.snav-btn:hover{border-color:var(--green);}
+.snav-ctr{flex:1;text-align:center;font-size:11px;color:var(--gray-400);}
+
+/* INPUT ROW */
+.inp-area{padding:12px 14px;background:var(--white);border-top:1px solid var(--gray-200);display:flex;gap:8px;align-items:flex-end;flex-shrink:0;}
+.chat-inp{flex:1;font-size:13px;border:1px solid var(--gray-200);border-radius:var(--radius);padding:9px 12px;font-family:inherit;color:var(--gray-800);resize:none;min-height:40px;max-height:100px;line-height:1.45;}
+.chat-inp:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(22,163,74,.07);}
+.send{width:40px;height:40px;border-radius:var(--radius-sm);background:var(--green);border:none;color:white;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s;}
+.send:hover{background:var(--green-dark);}
+.send:disabled{background:var(--gray-200);cursor:not-allowed;}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+.overlay.open{display:flex;}
+.modal{background:var(--white);border-radius:14px;padding:26px;width:390px;max-width:95vw;box-shadow:var(--shadow-md);}
+.modal-t{font-size:17px;font-weight:700;color:var(--gray-900);margin-bottom:3px;}
+.modal-s{font-size:12px;color:var(--gray-400);margin-bottom:18px;line-height:1.5;}
+.mlbl{font-size:12px;font-weight:600;color:var(--gray-600);margin-bottom:5px;display:block;}
+.minp{width:100%;font-size:13px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:9px 12px;font-family:inherit;color:var(--gray-800);margin-bottom:4px;}
+.minp:focus{outline:none;border-color:var(--green);}
+.mhint{font-size:11px;color:var(--gray-400);margin-bottom:12px;line-height:1.5;}
+.mhint a{color:var(--green);}
+.mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px;}
+.mbtn-c{font-size:13px;padding:8px 16px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);background:var(--white);color:var(--gray-600);cursor:pointer;}
+.mbtn-s{font-size:13px;padding:8px 20px;border:none;border-radius:var(--radius-sm);background:var(--green);color:white;cursor:pointer;font-weight:600;}
+
+/* WELCOME */
+.welcome{text-align:center;padding:32px 24px;color:var(--gray-400);margin:auto;}
+.wico{font-size:40px;margin-bottom:12px;}
+.wt{font-size:15px;font-weight:600;color:var(--gray-600);margin-bottom:8px;}
+.ws{font-size:12px;line-height:1.7;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:var(--gray-200);border-radius:10px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">✏️</div>
+    <div class="logo-text">Edu<span>Scribe</span>LLM</div>
+    <span class="logo-tag">v1.0 · Open Source</span>
+  </div>
+  <div class="topbar-right">
+    <select class="lang-select" id="langSel">
+      <option value="English">🌐 English</option>
+      <option value="Hindi">🇮🇳 Hindi</option>
+      <option value="Arabic">🇸🇦 Arabic</option>
+      <option value="Tamil">Tamil</option>
+      <option value="Telugu">Telugu</option>
+      <option value="Urdu">اردو Urdu</option>
+      <option value="Bengali">Bengali</option>
+      <option value="Marathi">Marathi</option>
+      <option value="Gujarati">Gujarati</option>
+      <option value="Kannada">Kannada</option>
+      <option value="Malayalam">Malayalam</option>
+      <option value="French">Français</option>
+      <option value="Spanish">Español</option>
+      <option value="Turkish">Türkçe</option>
+      <option value="Indonesian">Bahasa</option>
+    </select>
+    <button class="top-btn" onclick="clearAll()">🗑️ Clear</button>
+    <button class="top-btn primary" onclick="openModal()">⚙️ Gemini Key</button>
+  </div>
+</div>
+
+<div class="main">
+  <!-- LEFT -->
+  <div class="left">
+    <div class="panel-hd">
+      <span class="panel-hd-title">📁 My Sources</span>
+      <span class="src-count" id="srcCount">0</span>
+    </div>
+
+    <div class="upload-zone" onclick="document.getElementById('fi').click()">
+      <div class="uz-icon">⬆️</div>
+      <div class="uz-main">Upload Files</div>
+      <div class="uz-sub">PDF · Images · Audio · DOCX · PPT</div>
+    </div>
+    <input type="file" id="fi" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.jpg,.jpeg,.png,.gif,.mp3,.mp4,.wav,.m4a" onchange="onFiles(event)"/>
+
+    <div class="type-pills">
+      <span class="tpill" onclick="document.getElementById('fi').click()">📄 PDF</span>
+      <span class="tpill" onclick="document.getElementById('fi').click()">🖼️ Photo</span>
+      <span class="tpill" onclick="document.getElementById('fi').click()">🎙️ Audio</span>
+      <span class="tpill" onclick="document.getElementById('fi').click()">📊 Slides</span>
+    </div>
+
+    <div class="inp-row">
+      <input class="side-inp" id="urlInp" placeholder="YouTube or website URL..." onkeydown="if(event.key==='Enter')addUrl()"/>
+      <button class="add-btn" onclick="addUrl()">Add</button>
+    </div>
+    <div class="inp-row">
+      <input class="side-inp" id="noteInp" placeholder="Paste or type notes..." onkeydown="if(event.key==='Enter')addNote()"/>
+      <button class="add-btn" onclick="addNote()">Add</button>
+    </div>
+
+    <div class="src-list" id="srcList">
+      <div class="no-src" id="noSrc">No sources yet.<br/>Upload files, paste a URL,<br/>or type your notes above.</div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('chat',this)">💬 Chat</button>
+      <button class="tab" onclick="switchTab('lesson',this)">📋 Lesson Plan ⭐</button>
+      <button class="tab" onclick="switchTab('qpaper',this)">❓ Question Paper</button>
+      <button class="tab" onclick="switchTab('worksheet',this)">📝 Worksheet</button>
+      <button class="tab" onclick="switchTab('mindmap',this)">🗺️ Mind Map</button>
+      <button class="tab" onclick="switchTab('slides',this)">🎨 Presentation</button>
+      <button class="tab" onclick="switchTab('summary',this)">📖 Summary</button>
+    </div>
+
+    <div class="chat-wrap" id="chatWrap">
+      <div class="welcome">
+        <div class="wico">✏️</div>
+        <div class="wt">Welcome to EduScribeLLM</div>
+        <div class="ws">
+          <strong style="color:var(--green);">Step 1:</strong> Click <strong>API Key</strong> (top right) and paste your Anthropic key.<br/>
+          <strong style="color:var(--green);">Step 2:</strong> Add sources — upload PDFs, photos, paste URLs or notes.<br/>
+          <strong style="color:var(--green);">Step 3:</strong> Ask anything or click a quick action below.<br/><br/>
+          All your work saves automatically in your browser. 🌿
+        </div>
+      </div>
+    </div>
+
+    <div class="quick" id="quickRow">
+      <button class="qbtn" onclick="qa('lesson')">📋 Lesson Plan</button>
+      <button class="qbtn" onclick="qa('qpaper')">❓ Question Paper</button>
+      <button class="qbtn" onclick="qa('worksheet')">📝 Worksheet</button>
+      <button class="qbtn" onclick="qa('mindmap')">🗺️ Mind Map</button>
+      <button class="qbtn" onclick="qa('summary')">📖 Summary</button>
+      <button class="qbtn" onclick="qa('slides')">🎨 Presentation</button>
+      <button class="qbtn" onclick="qa('translate')">🌐 Translate</button>
+    </div>
+
+    <div class="out-bar" id="outBar">
+      <div class="out-hd">
+        <div class="out-title" id="outTitle">Generated Output</div>
+        <div class="exp-row">
+          <button class="exp-btn" onclick="exp('copy')">📋 Copy</button>
+          <button class="exp-btn" onclick="exp('txt')">📄 TXT</button>
+          <button class="exp-btn" onclick="exp('pdf')">📕 PDF</button>
+          <button class="exp-btn" onclick="exp('doc')">📘 Word</button>
+        </div>
+      </div>
+      <div class="out-body" id="outBody" style="display:block;"></div>
+      <div class="slide-wrap" id="slideWrap">
+        <div class="slide-card">
+          <div class="slide-num" id="slideNum"></div>
+          <div class="slide-t" id="slideT"></div>
+          <div class="slide-b" id="slideB"></div>
+        </div>
+        <div class="slide-nav">
+          <button class="snav-btn" onclick="prevSlide()">◀ Prev</button>
+          <div class="snav-ctr" id="snavCtr"></div>
+          <button class="snav-btn" onclick="nextSlide()">Next ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="inp-area">
+      <textarea class="chat-inp" id="chatInp" placeholder="Ask anything — or describe what you need from your sources..." rows="1" onkeydown="onKey(event)" oninput="resize(this)"></textarea>
+      <button class="send" id="sendBtn" onclick="send()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="modal">
+  <div class="modal">
+    <div class="modal-t">⚙️ Setup EduScribeLLM</div>
+    <div class="modal-s">Your API key is saved only in your browser — never shared anywhere else.</div>
+    <label class="mlbl">Google Gemini API Key *</label>
+    <input class="minp" id="apiInp" type="password" placeholder="AIza..."/>
+    <div class="mhint">Get your FREE key at <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a> → Get API Key → Copy the full key exactly as shown (100% free)<br/>For Vercel: add as <code>GEMINI_API_KEY</code> environment variable</div>
+    <label class="mlbl">Your Name / School (optional)</label>
+    <input class="minp" id="schoolInp" type="text" placeholder="e.g. Ms. Priya, Kendriya Vidyalaya Delhi"/>
+    <label class="mlbl">Default Subject (optional)</label>
+    <input class="minp" id="subjectInp" type="text" placeholder="e.g. Science, Grade 8"/>
+    <div class="mbtns">
+      <button class="mbtn-c" onclick="closeModal()">Cancel</button>
+      <button class="mbtn-s" onclick="saveSettings()">Save & Start ✓</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let sources=[], msgs=[], curOut='', slides=[], curSlide=0, busy=false;
+
+// ── PERSIST ──
+function load(){
+  try{
+    const d=localStorage.getItem('esllm_data');
+    if(d){const p=JSON.parse(d);sources=p.s||[];msgs=p.m||[];}
+    const k=localStorage.getItem('esllm_key'); if(k)document.getElementById('apiInp').value=k;
+    const sc=localStorage.getItem('esllm_school'); if(sc)document.getElementById('schoolInp').value=sc;
+    const su=localStorage.getItem('esllm_subject'); if(su)document.getElementById('subjectInp').value=su;
+  }catch(e){}
+  renderSrc(); renderMsgs();
+}
+function save(){
+  try{localStorage.setItem('esllm_data',JSON.stringify({s:sources,m:msgs.slice(-40)}));}catch(e){}
+}
+
+// ── MODAL ──
+function openModal(){document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function saveSettings(){
+  const k=document.getElementById('apiInp').value.trim();
+  const sc=document.getElementById('schoolInp').value.trim();
+  const su=document.getElementById('subjectInp').value.trim();
+  if(k)localStorage.setItem('esllm_key',k);
+  if(sc)localStorage.setItem('esllm_school',sc);
+  if(su)localStorage.setItem('esllm_subject',su);
+  closeModal();
+  aiMsg('✅ Gemini API key saved! Ready to go.\n\nAdd your sources on the left — PDFs, photos, YouTube links, or typed notes — then click any quick action button below.');
+}
+
+// ── SOURCES ──
+function onFiles(e){
+  Array.from(e.target.files).forEach(f=>{
+    const ic=f.type.includes('image')?'🖼️':f.type.includes('audio')||f.type.includes('video')?'🎙️':f.type.includes('pdf')?'📄':f.name.includes('.ppt')?'📊':'📁';
+    addSrc({t:'file',n:f.name,ic,c:`[Uploaded file: ${f.name} — ${(f.size/1024).toFixed(0)}KB. Treat as reference material for generating educational content.]`});
+  });
+  e.target.value='';
+}
+function addUrl(){
+  const u=document.getElementById('urlInp').value.trim(); if(!u)return;
+  const isYT=u.includes('youtube')||u.includes('youtu.be');
+  addSrc({t:'url',n:u.replace(/^https?:\/\//,'').slice(0,42),ic:isYT?'▶️':'🌐',c:`[Source URL: ${u} — Extract key concepts and educational content from this resource.]`});
+  document.getElementById('urlInp').value='';
+}
+function addNote(){
+  const n=document.getElementById('noteInp').value.trim(); if(!n)return;
+  addSrc({t:'note',n:n.slice(0,38)+(n.length>38?'…':''),ic:'📝',c:n});
+  document.getElementById('noteInp').value='';
+}
+function addSrc(s){sources.push(s);renderSrc();save();}
+function rmSrc(i){sources.splice(i,1);renderSrc();save();}
+function renderSrc(){
+  const l=document.getElementById('srcList');
+  document.getElementById('srcCount').textContent=sources.length;
+  if(!sources.length){l.innerHTML='<div class="no-src">No sources yet.<br/>Upload files, paste a URL,<br/>or type your notes above.</div>';return;}
+  l.innerHTML=sources.map((s,i)=>`<div class="src-item"><span class="src-ico">${s.ic}</span><span class="src-nm" title="${s.n}">${s.n}</span><span class="src-rm" onclick="rmSrc(${i})">✕</span></div>`).join('');
+}
+
+// ── TABS ──
+function switchTab(t,el){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── CHAT ──
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+function resize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px';}
+function aiMsg(t){msgs.push({r:'ai',c:t});renderMsgs();save();}
+function renderMsgs(){
+  const w=document.getElementById('chatWrap');
+  if(!msgs.length){w.innerHTML=`<div class="welcome"><div class="wico">✏️</div><div class="wt">Welcome to EduScribeLLM</div><div class="ws"><strong style="color:var(--green);">Step 1:</strong> Click <strong>Gemini Key</strong> (top right) — free at aistudio.google.com.<br/><strong style="color:var(--green);">Step 2:</strong> Add sources on the left.<br/><strong style="color:var(--green);">Step 3:</strong> Ask anything or use quick actions below. 🌿</div></div>`;return;}
+  w.innerHTML=msgs.map(m=>`<div class="msg ${m.r==='user'?'user':'ai'}"><div class="msg-lbl">${m.r==='user'?'You':'✏️ EduScribeLLM'}</div><div class="bubble">${m.c.replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br/>')}</div></div>`).join('');
+  w.scrollTop=w.scrollHeight;
+}
+function showTyping(){
+  const w=document.getElementById('chatWrap');
+  const d=document.createElement('div');
+  d.className='msg ai';d.id='tdot';
+  d.innerHTML='<div class="msg-lbl">✏️ EduScribeLLM</div><div class="bubble"><div class="typing-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>';
+  w.appendChild(d);w.scrollTop=w.scrollHeight;
+}
+function rmTyping(){const d=document.getElementById('tdot');if(d)d.remove();}
+
+// ── QUICK ACTIONS ──
+const QP={
+  lesson:'Create a comprehensive lesson plan from my uploaded sources. Structure it with: 🎯 Learning Objectives, 📚 Materials Needed, 🚀 Introduction/Hook (5 min), 📖 Main Teaching Activity (20 min), 🎮 Student Activity/Practice (10 min), ✅ Assessment/Check for Understanding, 📝 Homework/Extension. Make it practical and ready to use.',
+  qpaper:'Create a complete question paper from my uploaded sources with: Section A — 10 Multiple Choice Questions (1 mark each), Section B — 5 Short Answer Questions (2 marks each), Section C — 3 Long Answer Questions (5 marks each). Total: 35 marks. Include an Answer Key at the end.',
+  worksheet:'Create an engaging student worksheet from my sources with: Part 1 — Fill in the Blanks (5 questions), Part 2 — Match the Column (5 pairs), Part 3 — True or False (5 questions), Part 4 — Short Activity or diagram labelling. Include a complete Answer Key.',
+  mindmap:'Analyze my sources and create a detailed mind map outline. Format it as: CENTRAL TOPIC → Main Branch 1 → sub-point, sub-point → Main Branch 2 → sub-point, sub-point. Use clear indentation. Cover all key concepts.',
+  summary:'Write a concise chapter summary from my sources with: 📌 Key Points (10 bullet points), 📖 Important Definitions (5 terms), 🔗 Connections Between Concepts, 📝 Quick Revision Recap (3 sentences). Make it student-friendly.',
+  slides:'Create a 6-slide presentation from my sources. For EVERY slide use exactly this format:\nSLIDE [N] TITLE: [title here]\nSLIDE [N] CONTENT:\n• point one\n• point two\n• point three\nMake slides clear, visual-friendly, and easy to understand.',
+  translate:`Translate the last generated output into ${document.getElementById('langSel').value}. Keep all formatting, headings, and structure exactly the same.`
+};
+function qa(t){
+  const p=t==='translate'?`Translate the last generated output into ${document.getElementById('langSel').value}. Keep all formatting intact.`:QP[t];
+  document.getElementById('chatInp').value=p;
+  send();
+}
+
+// ── SEND ──
+async function send(){
+  const inp=document.getElementById('chatInp');
+  const txt=inp.value.trim();
+  if(!txt||busy)return;
+  const key=localStorage.getItem('esllm_key');
+  if(!key){openModal();return;}
+
+  const lang=document.getElementById('langSel').value;
+  const school=localStorage.getItem('esllm_school')||'';
+  const subject=localStorage.getItem('esllm_subject')||'';
+
+  inp.value='';inp.style.height='auto';
+  busy=true;document.getElementById('sendBtn').disabled=true;
+  msgs.push({r:'user',c:txt});renderMsgs();showTyping();
+
+  const srcCtx=sources.length
+    ?'TEACHER\'S UPLOADED SOURCES:\n'+sources.map((s,i)=>`Source ${i+1} (${s.n}):\n${s.c}`).join('\n\n---\n\n')
+    :'No sources uploaded yet. Provide helpful general educational content based on the teacher\'s request.';
+
+  const sys=`You are EduScribeLLM, a professional AI teaching assistant that helps teachers create high-quality educational materials.
+${school?`Teacher: ${school}`:''}${subject?`\nSubject/Grade: ${subject}`:''}
+Output Language: ${lang}
+
+CRITICAL RULES:
+- Always respond entirely in ${lang}
+- Be structured, practical, and classroom-ready
+- When creating lesson plans: use clear sections with emoji headers
+- When creating question papers: include proper marks allocation and answer key
+- When creating worksheets: include activity variety and answer key
+- When creating presentations: ALWAYS use format "SLIDE N TITLE: ..." then "SLIDE N CONTENT: bullet points"
+- When creating mind maps: use indented tree format with arrows
+- Be specific, not generic — reference the actual source content when available
+
+${srcCtx}`;
+
+  try{
+    // ── GOOGLE GEMINI API CALL ──
+    // Free tier: https://aistudio.google.com/app/apikey
+    // Docs: https://ai.google.dev/api/generate-content
+    // Build conversation history for Gemini format
+    const history=msgs.slice(0,-1).map(m=>({
+      role: m.r==='user'?'user':'model',
+      parts:[{text: m.c}]
+    }));
+
+    const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-goog-api-key': key
+      },
+      body:JSON.stringify({
+        system_instruction:{parts:[{text:sys}]},
+        contents:[
+          ...history,
+          {role:'user', parts:[{text:txt}]}
+        ],
+        generationConfig:{
+          maxOutputTokens:2500,
+          temperature:0.7
+        }
+      })
+    });
+    const d=await res.json();
+    rmTyping();
+    console.log('Gemini full response:', JSON.stringify(d, null, 2));
+    if(d.error){
+      const msg=d.error.message||'Unknown error';
+      if(msg.includes('API_KEY')||msg.includes('key')||msg.includes('403')||msg.includes('invalid')){
+        aiMsg('⚠️ API Key Error: '+msg+'\n\nPlease check:\n1. Go to aistudio.google.com/app/apikey\n2. Copy your full key exactly\n3. Click ⚙️ Gemini Key, clear old key, paste new one and save.');
+      } else {
+        aiMsg('⚠️ Gemini Error: '+msg+'\n\nFull response logged to browser console (F12) for debugging.');
+      }
+    }
+    else{
+      const reply=d.candidates?.[0]?.content?.parts?.[0]?.text||'No response received. Please try again.';
+      aiMsg(reply);curOut=reply;
+      showOut(reply,txt);
+    }
+  }catch(e){rmTyping();aiMsg('⚠️ Connection error: '+e.message+'\n\nTip: Check your Gemini API key at aistudio.google.com');}
+  busy=false;document.getElementById('sendBtn').disabled=false;
+}
+
+// ── OUTPUT PANEL ──
+function showOut(content,prompt){
+  const bar=document.getElementById('outBar');
+  const title=document.getElementById('outTitle');
+  const body=document.getElementById('outBody');
+  const sw=document.getElementById('slideWrap');
+  const p=prompt.toLowerCase();
+  let t='📄 Generated Output';
+  if(p.includes('lesson'))t='📋 Lesson Plan';
+  else if(p.includes('question')||p.includes('mcq')||p.includes('qpaper'))t='❓ Question Paper';
+  else if(p.includes('worksheet'))t='📝 Worksheet';
+  else if(p.includes('mind map'))t='🗺️ Mind Map';
+  else if(p.includes('slide')||p.includes('presentation'))t='🎨 Presentation';
+  else if(p.includes('summary'))t='📖 Chapter Summary';
+  title.textContent=t;
+  body.textContent=content;
+  body.style.display='block';
+  sw.style.display='none';
+  bar.classList.add('show');
+  if(p.includes('slide')||p.includes('presentation'))parseSlides(content);
+}
+
+// ── SLIDES ──
+function parseSlides(txt){
+  slides=[];
+  const lines=txt.split('\n');
+  let cur=null;
+  lines.forEach(l=>{
+    const tm=l.match(/SLIDE\s*(\d+)\s*TITLE:\s*(.+)/i);
+    const cm=l.match(/SLIDE\s*\d+\s*CONTENT:\s*(.*)/i);
+    if(tm){if(cur)slides.push(cur);cur={num:tm[1],title:tm[2].trim(),body:''};}
+    else if(cm&&cur){cur.body+=cm[1].trim()+'\n';}
+    else if(cur&&l.trim()&&!l.match(/^SLIDE/i)){cur.body+=l+'\n';}
+  });
+  if(cur)slides.push(cur);
+  if(slides.length){
+    curSlide=0;
+    document.getElementById('outBody').style.display='none';
+    document.getElementById('slideWrap').style.display='block';
+    renderSlide();
+  }
+}
+function renderSlide(){
+  if(!slides.length)return;
+  const s=slides[curSlide];
+  document.getElementById('slideNum').textContent=`Slide ${curSlide+1} of ${slides.length}`;
+  document.getElementById('slideT').textContent=s.title;
+  document.getElementById('slideB').innerHTML=s.body.replace(/•/g,'<br/>•').replace(/\n/g,'<br/>');
+  document.getElementById('snavCtr').textContent=`${curSlide+1} / ${slides.length}`;
+}
+function prevSlide(){if(curSlide>0){curSlide--;renderSlide();}}
+function nextSlide(){if(curSlide<slides.length-1){curSlide++;renderSlide();}}
+
+// ── EXPORT ──
+function exp(type){
+  if(!curOut&&type!=='copy')return;
+  if(type==='copy'){navigator.clipboard.writeText(curOut||'').then(()=>alert('✅ Copied to clipboard!'));return;}
+  if(type==='txt'){dl(new Blob([curOut],{type:'text/plain'}),'EduScribeLLM_Output.txt');}
+  if(type==='pdf'){
+    const w=window.open('','_blank');
+    w.document.write(`<!DOCTYPE html><html><head><title>EduScribeLLM</title><style>body{font-family:Arial,sans-serif;padding:40px;line-height:1.8;color:#1e293b;max-width:800px;margin:0 auto;}h1{color:#16a34a;border-bottom:2px solid #dcfce7;padding-bottom:10px;}pre{white-space:pre-wrap;word-break:break-word;font-family:Arial;font-size:14px;}</style></head><body><h1>✏️ EduScribeLLM — Generated Output</h1><pre>${curOut.replace(/</g,'&lt;')}</pre></body></html>`);
+    w.document.close();setTimeout(()=>w.print(),600);
+  }
+  if(type==='doc'){
+    const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="UTF-8"/></head><body><h1 style="color:#16a34a;">✏️ EduScribeLLM</h1><pre style="font-family:Arial;font-size:12pt;line-height:1.8;">${curOut.replace(/</g,'&lt;')}</pre></body></html>`;
+    dl(new Blob(['\ufeff'+html],{type:'application/msword'}),'EduScribeLLM_Output.doc');
+  }
+}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();}
+
+// ── CLEAR ──
+function clearAll(){if(confirm('Clear all messages and sources?')){sources=[];msgs=[];curOut='';slides=[];renderSrc();renderMsgs();document.getElementById('outBar').classList.remove('show');save();}}
+
+// ── INIT ──
+load();
+if(!localStorage.getItem('esllm_key'))setTimeout(openModal,700);
+</script>
+</body>
+</html>
